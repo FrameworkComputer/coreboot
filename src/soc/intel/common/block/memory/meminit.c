@@ -212,8 +212,15 @@ void mem_populate_channel_data(FSPM_UPD *memupd, const struct soc_mem_cfg *soc_m
 	have_dimms = read_spd_dimm(memupd, soc_mem_cfg, spd_info, half_populated, data,
 				&spd_dimm_len);
 
-	if (data->ch_population_flags == NO_CHANNEL_POPULATED)
-		die("No channels are populated. Incorrect memory configuration!\n");
+	if (data->ch_population_flags == NO_CHANNEL_POPULATED) {
+		if (!CONFIG(MEMINIT_NO_MEMORY_LET_FSP_FAIL))
+			die("No channels are populated. Incorrect memory configuration!\n");
+
+		/* Saved training data cannot apply; let MRC detect the failure. */
+		printk(BIOS_ERR, "No memory detected, leaving the error to FSP-M.\n");
+		memupd->FspmArchUpd.NvsBufferPtr = 0;
+		memupd->FspmArchUpd.BootMode = FSP_BOOT_WITH_FULL_CONFIGURATION;
+	}
 
 	if (spd_info->topo == MEM_TOPO_MEMORY_DOWN) {
 		data->spd_len = spd_md_len;
