@@ -30,6 +30,15 @@ config MRC_CHANNEL_WIDTH
 	  support is expected to set MRC_CHANNEL_WIDTH as per the FSP
 	  MRC expectation.
 
+config MEMINIT_NO_MEMORY_LET_FSP_FAIL
+	bool
+	default n
+	help
+	  When no memory channel is populated, do not stop in coreboot but
+	  still run FSP-M with a full training request, so that the FSP MRC
+	  reports the missing memory (e.g. through its early sign-of-life
+	  display) before coreboot dies on the FSP-M error.
+
 config SPD_CACHE_ENABLE
 	bool
 	default n
