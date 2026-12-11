@@ -7,6 +7,7 @@
 #include <timestamp.h>
 #include <ux_locales.h>
 #include <static.h>
+#include <soc/romstage.h>
 #include <soc/soc_chip.h>
 
 #include "ux.h"
@@ -147,6 +148,7 @@ static bool ux_inform_user_of_operation(const char *name, enum ux_locale_msg id,
 	m_cfg->VbtSize = vbt_size;
 	m_cfg->LidStatus = CONFIG(VBOOT_LID_SWITCH) ? get_lid_switch() : CONFIG(RUN_FSP_GOP);
 	m_cfg->VgaMessage = (efi_uintn_t)ux_locales_get_text(id);
+	m_cfg->MrcErrorKeyValueTablePtr = (efi_uintn_t)mainboard_get_mrc_error_table();
 
 	if (CONFIG(FSP_VGA_MODE12))
 		setup_vga_mode12_params(m_cfg, id);
@@ -155,6 +157,15 @@ static bool ux_inform_user_of_operation(const char *name, enum ux_locale_msg id,
 
 	timestamp_add_now(TS_ESOL_END);
 	return true;
+}
+
+/* FSP-M is 64-bit and walks the table as packed { UINT32 Key; UINT64 Value; }. */
+static_assert(sizeof(FSP_MRC_ERROR_KEY_VALUE_ENTRY) == 12,
+	      "MRC error table entries must match the 64-bit FSP layout");
+
+__weak const FSP_MRC_ERROR_KEY_VALUE_TABLE *mainboard_get_mrc_error_table(void)
+{
+	return NULL;
 }
 
 bool ux_inform_user_of_update_operation(const char *name, FSPM_UPD *mupd)
