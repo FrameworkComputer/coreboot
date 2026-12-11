@@ -532,10 +532,10 @@ void platform_fsp_memory_init_params_cb(FSPM_UPD *mupd, uint32_t version)
 
 	soc_memory_init_params(&mupd->FspmConfig, config);
 
+	mainboard_memory_init_params(mupd);
+
 	if (CONFIG(FSP_UGOP_EARLY_SIGN_OF_LIFE))
 		fill_fspm_sign_of_life(mupd);
-
-	mainboard_memory_init_params(mupd);
 }
 
 __weak void mainboard_memory_init_params(FSPM_UPD *memupd)
