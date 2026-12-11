@@ -7,4 +7,6 @@ verstage-$(CONFIG_VBOOT) += bootmode.c
 romstage-$(CONFIG_VBOOT) += bootmode.c
 ramstage-$(CONFIG_VBOOT) += bootmode.c
 
+romstage-$(CONFIG_FRAMEWORK_MRC_ERROR_TABLE) += mrc_error_table.c
+
 ramstage-$(CONFIG_DRIVERS_OPTION_CFR) += cfr.c
