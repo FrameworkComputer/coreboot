@@ -530,10 +530,15 @@ void platform_fsp_memory_init_params_cb(FSPM_UPD *mupd, uint32_t version)
 
 	soc_memory_init_params(&mupd->FspmConfig, config);
 
+	mainboard_memory_init_params(mupd);
+
+	/*
+	 * Decide on sign-of-life only after the mainboard has read the SPDs: a
+	 * DIMM change or a missing module drops the MRC cache there, and that
+	 * full training (or MRC failure) should be shown on screen as well.
+	 */
 	if (CONFIG(FSP_UGOP_EARLY_SIGN_OF_LIFE))
 		fill_fspm_sign_of_life(mupd);
-
-	mainboard_memory_init_params(mupd);
 }
 
 __weak void mainboard_memory_init_params(FSPM_UPD *memupd)
